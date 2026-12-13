@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>FinScope · 风险与量化研究</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f5f8;
+      color: #14283b;
+      font:
+        14px Arial,
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: #10263a;
+      color: white;
+    }
+    main,
+    nav {
+      max-width: 1370px;
+      margin: auto;
+      padding: 0 4%;
+    }
+    nav,
+    .row,
+    .spread,
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .spread {
+      justify-content: space-between;
+    }
+    .brand {
+      font-size: 23px;
+      letter-spacing: -0.8px;
+      margin-right: 3vw;
+    }
+    nav {
+      height: 68px;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      accent-color: #00867d;
+    }
+    button,
+    select,
+    input[type="search"] {
+      border: 1px solid #dce3e9;
+      border-radius: 8px;
+      padding: 9px 14px;
+      background: white;
+    }
+    button:hover,
+    select:hover {
+      border-color: #09978e;
+      color: #007c75;
+    }
+    nav button {
+      height: 68px;
+      background: none;
+      border: 0;
+      color: #aec0d0;
+      border-radius: 0;
+      padding: 0 10px;
+    }
+    nav button.active,
+    nav button:hover {
+      box-shadow: inset 0 -3px #48d6bf;
+      color: white;
+    }
+    .end {
+      margin-left: auto;
+      font-size: 12px;
+      color: #9be3d5;
+      white-space: nowrap;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+    small,
+    .hint,
+    footer {
+      font-size: 12px;
+      color: #687d91;
+      line-height: 1.6;
+    }
+    .intro {
+      padding: 26px 0 21px;
+    }
+    .card,
+    dialog {
+      background: white;
+      border: 1px solid #e1e7ed;
+      border-radius: 15px;
+      box-shadow: 0 2px 4px #14283b04;
+      padding: 22px;
+      min-width: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2.25fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 22px 0 16px;
+    }
+    .metrics > div + div {
+      border-left: 1px solid #e5eaf0;
+      padding-left: 16%;
+    }
+    .metrics b {
+      display: block;
+      font-size: clamp(19px, 2vw, 29px);
+      margin-top: 5px;
+      letter-spacing: -0.7px;
+    }
+    .teal {
+      color: #00887a;
+    }
+    .red {
+      color: #cf5148;
+    }
+    .tabs {
+      background: #f1f4f7;
+      gap: 0;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .tabs button {
+      border: 0;
+      background: none;
+      color: #607488;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .tabs .active {
+      background: white;
+      box-shadow: 0 1px 4px #1232;
+      color: #14283b;
+      font-weight: bold;
+    }
+    .key {
+      font-size: 12px;
+      display: flex;
+      gap: 18px;
+      color: #53677b;
+    }
+    .key span:before {
+      content: "";
+      display: inline-block;
+      width: 17px;
+      border-top: 3px solid #009d8e;
+      margin: 0 6px 3px 0;
+    }
+    .key span + span:before {
+      border-top: 2px dashed #92a1b7;
+    }
+    .chart {
+      position: relative;
+      margin-top: 10px;
+    }
+    .chart svg {
+      display: block;
+      width: 100%;
+      height: 212px;
+      overflow: visible;
+    }
+    #tip {
+      position: absolute;
+      top: 12px;
+      pointer-events: none;
+      background: #12293def;
+      color: white;
+      padding: 10px 14px;
+      line-height: 1.8;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .link {
+      background: none;
+      border: none;
+      color: #008377;
+      padding: 3px;
+      font-size: 13px;
+    }
+    .settings {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 15px;
+    }
+    .settings label {
+      display: block;
+      font-size: 13px;
+    }
+    .settings select {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .settings input[type="range"] {
+      width: 100%;
+      margin: 10px 0 2px;
+    }
+    .primary {
+      background: #007e75;
+      border: 0;
+      color: white;
+      font-weight: 600;
+      padding: 12px;
+    }
+    .primary:hover {
+      background: #00665e;
+      color: white;
+    }
+    .chip {
+      font-size: 12px;
+      border-radius: 6px;
+      padding: 4px 9px;
+      background: #e4f6f1;
+      color: #00796a;
+      white-space: nowrap;
+    }
+    .r2 {
+      color: #bd4238;
+      background: #fff0ed;
+    }
+    .r1 {
+      color: #ab6607;
+      background: #fff4dd;
+    }
+    .table {
+      overflow: auto;
+      margin: 16px -22px -12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 14px 18px;
+      border-bottom: 1px solid #edf1f5;
+    }
+    th {
+      font-weight: 400;
+      color: #65798c;
+      background: #f7f9fb;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      padding-left: 24px;
+    }
+    tr[data-i] {
+      cursor: pointer;
+    }
+    tr[data-i]:hover {
+      background: #f3faf9;
+    }
+    td small {
+      margin-left: 9px;
+    }
+    .bar {
+      display: inline-block;
+      width: 62px;
+      height: 6px;
+      border-radius: 5px;
+      margin-right: 9px;
+      background: #e7ecf2;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: #0d9b8d;
+    }
+    footer {
+      text-align: center;
+      padding: 22px;
+    }
+    dialog {
+      width: min(530px, 95vw);
+      color: inherit;
+      padding: 28px;
+      line-height: 1.8;
+    }
+    dialog::backdrop {
+      background: #09243866;
+    }
+    dialog h3 {
+      margin-bottom: 4px;
+    }
+    dialog p {
+      margin: 4px 0 12px;
+      color: #475f76;
+    }
+    input[type="search"] {
+      width: 168px;
+      cursor: text;
+    }
+    .summary {
+      display: flex;
+      gap: 5px;
+      height: 14px;
+      overflow: hidden;
+      border-radius: 5px;
+      margin: 22px 0;
+    }
+    .summary i {
+      background: #12a18b;
+    }
+    .summary i + i {
+      background: #efb451;
+    }
+    .summary i + i + i {
+      background: #dc665e;
+    }
+    @media (max-width: 920px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .settings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .settings > .spread {
+        grid-column: 1/-1;
+      }
+      main {
+        padding: 0 2%;
+      }
+      nav {
+        gap: 5px;
+      }
+      .brand {
+        margin-right: 8px;
+      }
+    }
+    @media (max-width: 650px) {
+      nav {
+        height: auto;
+        flex-wrap: wrap;
+        padding-top: 14px;
+      }
+      .end {
+        order: 1;
+      }
+      .navs {
+        order: 2;
+        width: 100%;
+        justify-content: space-between;
+      }
+      nav button {
+        height: 48px;
+      }
+      .spread {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .card {
+        padding: 15px;
+      }
+      .table {
+        margin: 15px -15px 0;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .metrics > div + div {
+        padding-left: 0;
+        border: none;
+      }
+      .settings {
+        display: flex;
+      }
+      .intro {
+        padding: 16px 4px;
+      }
+      .row {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .tabs button {
+        padding: 6px 9px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <b class="brand row"
+        ><svg width="32" height="32" viewBox="0 0 32 32">
+          <path
+            fill="#4de0c4"
+            d="M1 28V17L8 10V28ZM12 28V11L19 4V28ZM23 28V18L30 11V28Z"
+          /></svg
+        >FinScope</b
+      >
+      <div class="row navs" id="nav"></div>
+      <span class="end">●　A 股历史数据　 /　 A2-2</span>
+    </nav>
+  </header>
+  <main>
+    <div class="spread intro">
+      <div>
+        <h1 id="heading"></h1>
+        <small
+          >新能源研究池　 /　 24 家 A 股公司　 /　 行情截至
+          2026.11　·　财务采用已披露年报</small
+        >
+      </div>
+      <div class="row">
+        <button onclick="method()">模型说明</button
+        ><button onclick="save()">↓　导出 CSV</button>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="card" id="plot"></section>
+      <section class="card settings" id="controls"></section>
+    </div>
+    <div id="test"></div>
+    <section class="card">
+      <div class="spread">
+        <h2 id="listTitle"></h2>
+        <div class="row">
+          <input
+            type="search"
+            placeholder="搜索企业或代码"
+            oninput="table()"
+            id="query"
+          /><select id="filter" onchange="table()"></select>
+        </div>
+      </div>
+      <div class="table" id="list"></div>
+    </section>
+    <section id="history" style="margin-top: 18px"></section>
+    <footer>
+      FinScope Research　·　东方财富年报指标 × 腾讯证券后复权月线 ·
+      固定样本存在幸存者偏差，仅供研究。点击企业查看预警依据。
+    </footer>
+  </main>
+  <dialog id="detail"></dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      sum = (a) => a.reduce((x, y) => x + y, 0),
+      avg = (a) => sum(a) / a.length,
+      pct = (x) => (x > 0 ? "+" : "") + (100 * x).toFixed(2) + "%",
+      date = (t) =>
+        new Date(Date.UTC(2020, 11 + t, 1))
+          .toISOString()
+          .slice(0, 7)
+          .replace("-", ".");
+    const months = /*PANEL*/[].map((group) =>
+      group.map((d) => {
+        const alerts = [
+          d.debt >= 70 ? "资产负债率不低于 70%" : "",
+          d.cash < 0 ? "经营现金净流出" : "",
+          d.roe < 0 ? "加权 ROE 为负" : "",
+        ].filter(Boolean);
+        return { ...d, alerts, risk: Math.min(2, alerts.length) };
+      }),
+    );
+    months[-1] = months.shift();
+    const firms = months[0];
+    // Rolling ridge regression on monthly cross-sectionally demeaned returns
+    function fit(t) {
+      let A = Array.from({ length: 4 }, (_, i) =>
+        Array.from({ length: 5 }, (_, j) => (i === j ? 20 : 0)),
+      );
+      for (let k = t - 25; k < t - 1; k++) {
+        let y = avg(months[k].map((d) => d.r));
+        for (let d of months[k])
+          A.forEach((row, i) =>
+            row.forEach(
+              (_, j) => (row[j] += d.x[i] * (j === 4 ? d.r - y : d.x[j])),
+            ),
+          );
+      }
+      A.forEach((row, i) => {
+        let p = row[i];
+        row.forEach((_, j) => (row[j] /= p));
+        A.forEach((b, k) => {
+          if (k !== i) {
+            let z = b[i];
+            b.forEach((_, j) => (b[j] -= z * row[j]));
+          }
+        });
+      });
+      return A.map((r) => r[4]);
+    }
+    const weights = months.map((_, t) => (t >= 24 ? fit(t) : null));
+    let tab = 0,
+      n = 8,
+      ai = 65,
+      guard = true,
+      span = 36,
+      fee = 10,
+      rows,
+      path,
+      shown;
+    function rank(t) {
+      let w = weights[t],
+        scale = sum(w.map(Math.abs)) || 1;
+      return months[t]
+        .map((d) => ({
+          ...d,
+          score:
+            50 +
+            50 *
+              ((1 - ai / 100) * avg(d.x) +
+                ((ai / 100) * sum(d.x.map((x, j) => x * w[j]))) / scale),
+        }))
+        .sort(
+          (a, b) =>
+            Math.round(b.score * 1e9) - Math.round(a.score * 1e9) ||
+            Number(a.code) - Number(b.code),
+        )
+        .map((d, i) => ({ ...d, rank: i + 1 }));
+    }
+    function picks(a) {
+      return a.filter((d) => !guard || d.risk < 2).slice(0, n);
+    }
+    function calc() {
+      rows = rank(72);
+      picks(rows).forEach((d) => (d.included = true));
+      let prior = null,
+        s = 1,
+        b = 1,
+        peak = 1,
+        dd = 0,
+        old = new Map();
+      path = [{ s, b, t: 71 - span, dd }];
+      for (let t = 72 - span; t < 72; t++) {
+        let a = picks(rank(t)),
+          now = new Map(a.map((d) => [d.i, 1 / a.length])),
+          turn = sum(
+            firms.map((f) =>
+              Math.abs((now.get(f.i) || 0) - (old.get(f.i) || 0)),
+            ),
+          );
+        let gross = avg(a.map((d) => d.r));
+        s *= (1 + gross) * (1 - (turn * fee) / 10000);
+        let base = avg(months[t].map((d) => d.r));
+        b *=
+          (1 + base) *
+          (1 -
+            (fee / 10000) *
+              (prior ? sum(prior.map((u) => Math.abs(u - 1 / 24))) : 1));
+        prior = months[t].map((d) => (1 + d.r) / 24 / (1 + base));
+        peak = Math.max(peak, s);
+        dd = Math.min(dd, s / peak - 1);
+        path.push({
+          s,
+          b,
+          t,
+          dd,
+          turn,
+          hold: a.map((z) => z.name).join(" / "),
+        });
+        old = new Map(a.map((d) => [d.i, (1 + d.r) / a.length / (1 + gross)]));
+      }
+    }
+    const levels = ["正常", "关注", "多项预警"],
+      badge = (d) =>
+        '<span class="chip r' + d.risk + '">' + levels[d.risk] + "</span>";
+    function render() {
+      compare();
+      $("nav").innerHTML = ["研究总览", "风险预警", "选股回测"]
+        .map(
+          (v, i) =>
+            '<button class="' +
+            (tab === i ? "active" : "") +
+            '" onclick="go(' +
+            i +
+            ')">' +
+            v +
+            "</button>",
+        )
+        .join("");
+      $("heading").textContent = [
+        "投研工作台",
+        "企业财务风险预警",
+        "多因子选股回测",
+      ][tab];
+      let last = path.at(-1),
+        counts = levels.map((_, i) => rows.filter((d) => d.risk === i).length);
+      let stats =
+        tab === 1
+          ? [
+              ["覆盖企业", 24],
+              ["正常", counts[0]],
+              ["需关注", counts[1]],
+              ["多项预警", counts[2]],
+            ]
+          : [
+              ["策略累计收益", pct(last.s - 1)],
+              ["等权基准", pct(last.b - 1)],
+              ["超额收益", ((last.s - last.b) * 100).toFixed(2) + " pp"],
+              ["最大回撤", pct(last.dd)],
+            ];
+      $("plot").innerHTML =
+        '<div class="spread"><h2>' +
+        (tab === 1 ? "风险分布" : "策略表现") +
+        "</h2>" +
+        (tab === 1
+          ? "<small>2025 年报 · 规则筛查</small>"
+          : '<div class="tabs">' +
+            [12, 24, 36, 48]
+              .map(
+                (x) =>
+                  '<button class="' +
+                  (x === span ? "active" : "") +
+                  '" onclick="span=' +
+                  x +
+                  ';run()">' +
+                  x / 12 +
+                  " 年</button>",
+              )
+              .join("") +
+            "</div>") +
+        '</div><div class="metrics">' +
+        stats
+          .map(
+            ([k, v], i) =>
+              "<div><small>" +
+              k +
+              '</small><b class="' +
+              (i === 3 ? "red" : i === 0 ? "teal" : "") +
+              '">' +
+              v +
+              "</b></div>",
+          )
+          .join("") +
+        "</div>" +
+        (tab === 1
+          ? '<div class="summary">' +
+            counts.map((c) => '<i style="flex:' + c + '"></i>').join("") +
+            "</div><h2>触发预警的企业数</h2>" +
+            ["资产负债率", "经营现金", "加权 ROE"]
+              .map((v) => {
+                let c = rows.filter((d) =>
+                  d.alerts.some((a) => a.startsWith(v)),
+                ).length;
+                return (
+                  '<p class="spread">' +
+                  v +
+                  '<span style="width:60%" class="bar"><i style="width:' +
+                  (c / 24) * 100 +
+                  '%"></i></span>' +
+                  c +
+                  " 家</p>"
+                );
+              })
+              .join("") +
+            "<small>一家企业可触发多条规则。点击下表中的公司查看详情。</small>"
+          : '<div class="key"><span>多因子组合</span><span>全池等权</span></div><div class="chart" id="chart"></div>');
+      if (tab !== 1) chart();
+      $("history").innerHTML =
+        tab !== 2
+          ? ""
+          : '<div class="card"><h2>逐月回测明细</h2><div class="table"><table><thead><tr><th>月份</th><th>组合月收益</th><th>基准月收益</th><th>组合净值</th><th>双边交易额 / 净值</th></tr></thead><tbody>' +
+            path
+              .slice(1)
+              .map(
+                (d, i) =>
+                  "<tr><td>" +
+                  date(d.t) +
+                  "</td><td>" +
+                  pct(d.s / path[i].s - 1) +
+                  "</td><td>" +
+                  pct(d.b / path[i].b - 1) +
+                  "</td><td>" +
+                  d.s.toFixed(4) +
+                  "</td><td>" +
+                  (100 * d.turn).toFixed(1) +
+                  "%</td></tr>",
+              )
+              .reverse()
+              .join("") +
+            "</tbody></table></div></div>";
+
+      $("controls").innerHTML =
+        tab === 1
+          ? '<h2>预警规则</h2><div>资产负债率 ≥ 70%</div><div>经营现金流净额为负</div><div>净资产收益率 &lt; 0%</div><small>触发一项列为关注，两项及以上列为多项预警。研究阈值，不代表信用评级。</small><button class="primary" onclick="guard=true;go(2)">剔除多项预警企业并回测 →</button>'
+          : `<div class="spread"><h2>策略参数</h2><button class="link" onclick="n=8;ai=65;fee=10;guard=true;span=36;render()">恢复默认</button></div>
+ <label>持仓数量<select id="count">${[3, 5, 8, 10, 15].map((x) => "<option " + (x === n ? "selected" : "") + ' value="' + x + '">前 ' + x + " 家 · 等权持仓</option>").join("")}</select></label>
+ <label>机器学习权重 <b style="float:right" id="mix" class="teal">${ai}%</b><input id="ml" type="range" value="${ai}" step="5" oninput="$('mix').textContent=value+'%'"><small class="spread"><span>等权因子</span><span>岭回归</span></small></label>
+ <label class="spread">单边成本（基点） <input style="width:66px;padding:5px" required type="number" min="0" max="100" id="cost" value="${fee}"></label>
+ <label><input type="checkbox" id="exclude" ${guard ? "checked" : ""}> 排除多项预警企业（${counts[2]} 家）</label><button class="primary" onclick="run()">运行回测　→</button>`;
+      $("listTitle").textContent = tab === 1 ? "企业预警清单" : "期末选股排名";
+      table();
+    }
+    function run() {
+      if (!$("cost").reportValidity()) return;
+      n = +$("count").value;
+      ai = +$("ml").value;
+      fee = +$("cost").value;
+      guard = $("exclude").checked;
+      render();
+    }
+    function go(i) {
+      tab = i;
+      $("query").value = "";
+      $("filter").innerHTML = (
+        i === 2
+          ? ["已入选", "全部企业", "多项预警", "关注", "正常"]
+          : i === 1
+            ? ["全部企业", "多项预警", "关注", "正常"]
+            : ["全部企业", "已入选", "多项预警", "关注", "正常"]
+      )
+        .map((v) => "<option>" + v + "</option>")
+        .join("");
+      render();
+    }
+    function chart() {
+      let el = $("chart"),
+        W = el.clientWidth,
+        H = 212,
+        L = 49,
+        R = W - 9,
+        all = path.flatMap((d) => [d.s, d.b]),
+        lo = Math.floor(Math.min(...all) * 20) / 20,
+        hi = Math.ceil(Math.max(...all) * 20) / 20;
+      let x = (i) => L + ((R - L) * i) / span,
+        y = (v) => 10 + (166 * (hi - v)) / (hi - lo),
+        line = (k) =>
+          path.map((d, i) => (i ? "L" : "M") + x(i) + " " + y(d[k])).join(" ");
+      let svg =
+        '<svg><defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#23b79f" stop-opacity=".23"/><stop offset="1" stop-color="#23b79f" stop-opacity=".01"/></linearGradient></defs>';
+      for (let i = 0; i < 5; i++) {
+        let v = hi - ((hi - lo) * i) / 4;
+        svg += `<path stroke="#e6ecf1" d="M${L} ${y(v)}H${R}"/><text x="0" y="${y(v) + 4}" fill="#74869a" font-size="11">${((v - 1) * 100).toFixed(1)}%</text>`;
+      }
+      let ticks = W < 490 ? 3 : 6;
+      for (let i = 0; i <= ticks; i++) {
+        let j = (i * span) / ticks;
+        svg += `<text x="${x(j)}" y="201" font-size="11" text-anchor="${i === ticks ? "end" : i ? "middle" : "start"}" fill="#74869a">${date(path[j].t)}</text>`;
+      }
+      el.innerHTML =
+        svg +
+        `<path d="${line("s")}L${R} 176H${L}Z" fill="url(#wash)"/><path d="${line("b")}" stroke="#91a2b9" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path d="${line("s")}" stroke="#009887" stroke-linejoin="round" stroke-width="2.8" fill="none"/><circle cx="${R}" cy="${y(path.at(-1).s)}" r="4.5" fill="#009887" stroke="white" stroke-width="2"/><path id="guide" stroke="#698298" stroke-dasharray="3 3"/></svg><div hidden id="tip"></div>`;
+      el.onpointermove = (e) => {
+        let j = Math.max(
+            0,
+            Math.min(
+              span,
+              Math.round(
+                ((e.clientX - el.getBoundingClientRect().left - L) * span) /
+                  (R - L),
+              ),
+            ),
+          ),
+          d = path[j];
+        $("guide").setAttribute("d", "M" + x(j) + " 8V176");
+        let p = $("tip");
+        p.hidden = false;
+        p.style.left = (x(j) > W / 2 ? x(j) - 145 : x(j) + 8) + "px";
+        p.innerHTML =
+          date(d.t) + "<br>组合　" + pct(d.s - 1) + "<br>基准　" + pct(d.b - 1);
+      };
+      el.onpointerleave = () => {
+        $("tip").hidden = true;
+        $("guide").removeAttribute("d");
+      };
+    }
+    window.onresize = () => {
+      if ($("chart")) chart();
+    };
+    function table() {
+      let f = $("filter").value,
+        q = $("query").value.trim().toUpperCase();
+      shown = rows.filter(
+        (d) =>
+          (f === "全部企业" ||
+            levels[d.risk] === f ||
+            (f === "已入选" && d.included)) &&
+          (d.name + d.code).includes(q),
+      );
+      if (tab === 1) shown.sort((a, b) => b.risk - a.risk || b.debt - a.debt);
+      $("list").innerHTML =
+        "<table><thead><tr>" +
+        [
+          "企业 / 证券代码",
+          "ROE",
+          "负债率",
+          "经营现金流 / 营收 %",
+          "财务风险",
+          "综合得分 ↓",
+          "持仓状态",
+          "",
+        ]
+          .map((v) => "<th>" + (tab === 1 ? v.replace(" ↓", "") : v) + "</th>")
+          .join("") +
+        "</tr></thead><tbody>" +
+        shown
+          .map(
+            (d) =>
+              `<tr data-i="${d.i}" onclick="info(${d.i})"><td><b>${d.name}</b><small>${d.code}</small></td><td>${d.roe.toFixed(2)}%</td><td>${d.debt.toFixed(2)}%</td><td>${d.cash.toFixed(2)}</td><td>${badge(d)}</td><td><span class="bar"><i style="width:${d.score}%"></i></span><b>${d.score.toFixed(1)}</b></td><td class="${d.included ? "teal" : ""}">${state(d)}</td><td><button class="link" aria-label="查看${d.name}">详情 ›</button></td></tr>`,
+          )
+          .join("") +
+        "</tbody></table>" +
+        (!shown.length
+          ? '<center style="padding:30px">没有符合条件的企业</center>'
+          : "");
+    }
+    function state(d) {
+      return d.included
+        ? "已入选"
+        : guard && d.risk === 2
+          ? "风险剔除"
+          : "未入选";
+    }
+    function show(title, body) {
+      $("detail").innerHTML =
+        '<div class="spread"><h2>' +
+        title +
+        "</h2><button onclick=\"$('detail').close()\">关闭</button></div>" +
+        body;
+      $("detail").showModal();
+    }
+    function contribution(d, j) {
+      let w = weights[72],
+        p =
+          50 *
+          d.x[j] *
+          ((1 - ai / 100) / 4 + ((ai / 100) * w[j]) / sum(w.map(Math.abs)));
+      return (p >= 0 ? "+" : "") + p.toFixed(2);
+    }
+    function info(i) {
+      let d = rows.find((r) => r.i === i);
+      show(
+        d.name + "　" + badge(d),
+        `<p>${d.code} · A 股企业　 /　排名 ${d.rank}　 /　${state(d)}</p><h3>预警依据</h3><p>${d.alerts.join("；") || "未触发当前三项预警规则。"}</p><p>负债率 ${d.debt.toFixed(2)}%　·　ROE ${d.roe.toFixed(2)}%　·　经营现金流 / 营收 ${d.cash.toFixed(2)}%</p><p>东方财富 · ${d.year} 年报 · 公告 ${d.notice}<br>腾讯证券 · 截至上月末的半年动量 ${d.mom.toFixed(2)}%</p><h3>综合得分 ${d.score.toFixed(1)}　<small>机器学习占 ${ai}%</small></h3>` +
+          ["加权 ROE", "低杠杆", "半年动量", "现金保障"]
+            .map(
+              (v, j) =>
+                '<p class="spread">' +
+                v +
+                '<span class="bar" style="width:34%"><i style="width:' +
+                (50 + 50 * d.x[j]) +
+                '%"></i></span>' +
+                (50 + 50 * d.x[j]).toFixed(1) +
+                "　/　" +
+                contribution(d, j) +
+                "</p>",
+            )
+            .join("") +
+          "<small>左侧为因子，右侧为原始分 / 对综合分的贡献。以 50 分为起点，逐项加减。模型可能赋予负权重，综合得分并非收益预测值。</small>",
+      );
+    }
+    function method() {
+      show(
+        "研究方法 · A 股历史快照",
+        `<h3>数据与交易时点</h3><p>手选 24 家新能源产业链企业。东方财富年报指标按公告日早于调仓日匹配，未还原后续修订前的版本。腾讯证券后复权月线计算收益。每月末按收盘价等权调仓，使用截至上月末的半年动量。期末排名供下一期观察。</p><h3>哪里用到了机器学习？</h3><p>按 ROE、低负债率、动量、经营现金流占营收比做横截面排名。过去 24 个月的已知相对收益训练岭回归，留出最近一个月，惩罚系数 20。系数按绝对值之和归一化，与等权因子混合。综合分保留九位小数后同分按代码升序。三条预警另用固定规则。</p><h3>本次回测</h3><p>${span} 个月，持仓上限 ${n} 家。组合与全池等权基准均按双边实际换手各计单边 ${fee} 基点，含建仓，不含期末清仓。超额按累计收益之差列示，回撤按月末净值计算。</p><p>固定样本存在选择和幸存者偏差。未逐笔模拟涨跌停、停牌和冲击成本。历史结果不代表未来收益。</p>`,
+      );
+    }
+    let trials = [];
+    function compare() {
+      const original = [ai, guard];
+      trials = [];
+      for (let w of [0, original[0] || 65])
+        for (let g of [false, true]) {
+          ai = w;
+          guard = g;
+          calc();
+          let end = path.at(-1);
+          trials.push([w, g, end.s - 1, end.dd, end.s - end.b]);
+        }
+      [ai, guard] = original;
+      calc();
+      $("test").innerHTML =
+        tab === 1
+          ? ""
+          : `<div class="card" style="margin-bottom:18px"><div class="spread"><h2>对照实验　<small>同一股票池 · 同一成本 · ${span} 个月</small></h2><small>仅改变模型权重与风险过滤</small></div><div class="table"><table><thead><tr><th>评分方式</th><th>排除多项预警</th><th>累计收益</th><th>最大回撤</th><th>超额收益</th></tr></thead><tbody>${trials.map(([w, g, r, dd, e]) => '<tr style="' + (ai === w && guard === g ? "background:#edf9f6;font-weight:bold" : "") + '"><td>' + (w ? "岭回归 " + w + "%" : "等权因子") + "</td><td>" + (g ? "是" : "否") + "</td><td>" + pct(r) + "</td><td>" + pct(dd) + "</td><td>" + (100 * e).toFixed(2) + " pp</td></tr>").join("")}</tbody></table></div></div>`;
+    }
+    function save() {
+      let data = [
+        [
+          "A 股企业",
+          "代码",
+          "ROE%",
+          "负债率%",
+          "经营现金流 / 营收 %",
+          "预警",
+          "得分",
+          "状态",
+        ],
+        ...shown.map((d) => [
+          d.name,
+          d.code,
+          d.roe,
+          d.debt,
+          d.cash.toFixed(3),
+          levels[d.risk],
+          d.score.toFixed(3),
+          state(d),
+        ]),
+        [],
+        ["持仓上限", "模型权重%", "单边成本bp", "排除多项预警"],
+        [n, ai, fee, guard],
+        ["月份", "策略净值", "基准净值", "最大回撤", "当期持仓"],
+        ...path.map((d) => [date(d.t), d.s, d.b, d.dd, d.hold || ""]),
+        [],
+        ["模型权重%", "风险过滤", "累计收益", "最大回撤", "超额收益"],
+        ...trials,
+      ];
+      if (window.webkit?.messageHandlers?.csv) {
+        window.webkit.messageHandlers.csv.postMessage(
+          data.map((r) => r.join(",")).join("\r\n"),
+        );
+        return;
+      }
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["\ufeff" + data.map((r) => r.join(",")).join("\r\n")], {
+          type: "text/csv",
+        }),
+      );
+      a.download = "FinScope-Ashare.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    go(0);
+  </script>
+</html>

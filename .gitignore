@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+data/
+*.app/
+*.iconset/
+*.icns
+*.csv
+*.json
+index.html
+mac.png
+logo.png
+*.zip
